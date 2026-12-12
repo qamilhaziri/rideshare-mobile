@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { KartaUdhetimi } from "@/components/KartaUdhetimi";
 import { lexoUdhetimet, type Udhetim } from "@/lib/udhetimet";
+import { profiliIm } from "@/lib/lejet";
+import { getSql } from "@/lib/db";
 
 // Lexo bazën përsëri në çdo kërkesë për këtë faqe.
 export const dynamic = "force-dynamic";
@@ -20,6 +22,16 @@ export default async function Home() {
     );
   }
 
+  let favoritet = new Set<string>();
+  try {
+    const profili = await profiliIm();
+    if (profili) {
+      const sql = getSql();
+      const rows = await sql`SELECT udhetim_id FROM udhetimet_favorite WHERE github_id = ${profili.id}`;
+      favoritet = new Set(rows.map((row) => String(row.udhetim_id)));
+    }
+  } catch { /* Lista publike mbetet e përdorshme edhe nëse favorite table s'është konfiguruar ende. */ }
+
   return (
     <main>
       <h1>RideShare · Udhëtimet për AAB</h1>
@@ -30,7 +42,7 @@ export default async function Home() {
       ) : (
         <div className="trip-list">
           {udhetimet.map((udhetim) => (
-            <KartaUdhetimi key={udhetim.id} udhetim={udhetim} />
+            <KartaUdhetimi key={udhetim.id} udhetim={udhetim} favoritFillimisht={favoritet.has(udhetim.id)} />
           ))}
         </div>
       )}

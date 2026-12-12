@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Udhetim } from "@/lib/udhetimet";
+import { ButoniFavorit } from "@/components/ButoniFavorit";
 
-export function KartaUdhetimi({ udhetim }: { udhetim: Udhetim }) {
+export function KartaUdhetimi({ udhetim, favoritFillimisht = false }: { udhetim: Udhetim; favoritFillimisht?: boolean }) {
   return (
     <article className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
       <h2 className="text-lg font-semibold text-zinc-900">
@@ -16,6 +17,7 @@ export function KartaUdhetimi({ udhetim }: { udhetim: Udhetim }) {
       >
         Shiko detajet
       </Link>
+      <ButoniFavorit udhetimId={udhetim.id} fillimisht={favoritFillimisht} />
     </article>
   );
 }

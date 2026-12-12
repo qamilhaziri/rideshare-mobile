@@ -5,7 +5,9 @@ export const dynamic = "force-dynamic";
 
 export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
-  if (!/^[1-9]\d*$/.test(id)) return Response.json({ error: "Kërkesa nuk është e vlefshme." }, { status: 400 });
+  if (!/^[1-9]\d{0,18}$/.test(id) || (id.length === 19 && id > "9223372036854775807")) {
+    return Response.json({ error: "Kërkesa nuk është e vlefshme." }, { status: 400 });
+  }
   try {
     const profili = await profiliIm();
     if (!profili) return Response.json({ error: "Hyr me GitHub për të pranuar kërkesën." }, { status: 401 });

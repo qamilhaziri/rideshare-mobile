@@ -5,7 +5,9 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
-  if (!/^[1-9]\d*$/.test(id)) return Response.json({ error: "Kërkesa nuk është e vlefshme." }, { status: 400 });
+  if (!/^[1-9]\d{0,18}$/.test(id) || (id.length === 19 && id > "9223372036854775807")) {
+    return Response.json({ error: "Kërkesa nuk është e vlefshme." }, { status: 400 });
+  }
   let data: unknown;
   try { data = await request.json(); } catch { return Response.json({ error: "Përgjigjja nuk është e vlefshme." }, { status: 400 }); }
   if (!data || typeof data !== "object" || !["pranuar", "refuzuar"].includes(String((data as { pergjigje?: unknown }).pergjigje))) {

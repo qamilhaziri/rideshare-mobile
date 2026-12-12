@@ -7,8 +7,9 @@ export const dynamic = "force-dynamic";
 
 export default async function Detajet({
   params,
-}: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+  searchParams,
+}: { params: Promise<{ id: string }>; searchParams: Promise<{ njoftim?: string; kerkesa?: string }> }) {
+  const [{ id }, { njoftim, kerkesa }] = await Promise.all([params, searchParams]);
   let udhetim;
   try {
     udhetim = await gjejUdhetimin(id);
@@ -30,7 +31,7 @@ export default async function Detajet({
       <p>Ora: {udhetim.ora}</p>
       <p>Vendtakimi: {udhetim.vendtakimi}</p>
       <p>Vende të lira: {udhetim.vende}</p>
-      <GjendjaUdhetimit udhetimId={id} vendeFillestare={udhetim.vende} />
+      <GjendjaUdhetimit udhetimId={id} vendeFillestare={udhetim.vende} njoftimId={njoftim} kerkesaFokusId={kerkesa} />
     </main>
   );
 }

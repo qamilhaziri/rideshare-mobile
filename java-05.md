@@ -1,44 +1,43 @@
 # RideShare — Java 5 · Hyrja dhe lejet
 
-Ruaje si java-05.md pranë README, jashtë aplikacioni/.
-Hiqi shenjat [PLOTËSO]. Mos vendos sekrete, email ose pamje të kredencialeve.
-
 ## Çfarë ndërtova
-[Në aplikacionin tim, identiteti përcakton se kush është përdoruesi që kyçet në sistem, për shembull përmes email-it dhe fjalëkalimit. Roli përcakton se çfarë veprimesh ka të drejtë të kryejë përdoruesi, si Admin, Organizer ose Attendee. Ndërsa pronësia përcakton se cilat të dhëna apo resurse i përkasin atij përdoruesi, për shembull cilat evente ka krijuar dhe menaxhon.] Shpjego dallimin mes identitetit, rolit dhe pronësisë në aplikacionin tënd.
 
-Përgjigje: Identiteti është llogaria e përdoruesit që vërtetohet nga GitHub, pra kush është personi që hyn në sistem. Roli është çfarë mund të bëjë ai përdorues: në projektin tim `shofer` ose `udhetar`. Pronësia është se cilit udhëtim ose të dhënë i takon një resursi: në kodin tim, udhëtimi kontrollohet përmes `shofer_id` në tabelën `udhetimet`, dhe serveri verifikon se shoferi i loguar është pronari i atij udhëtimi. Pra, identiteti thotë “kush je”, roli thotë “çfarë ke të drejtë të bësh”, dhe pronësia thotë “e ke të drejtë këtë resurs?”
+Identiteti tregon kush është përdoruesi dhe në aplikacion merret nga sesioni i verifikuar i GitHub (`session.user.id`). Roli përcakton çfarë veprimesh mund të kryejë: projekti përdor `shofer` dhe `udhetar`. Pronësia përcakton cilat të dhëna i takojnë atij përdoruesi; për ndryshimin e orës, serveri krahason ID-në e shoferit në sesion me `shofer_id` të udhëtimit.
 
 ## Provat që bëra
-### Prova 1: Hyrja, rifreskimi dhe dalja
-[PLOTËSO] Hapa /panel pa hyrë, hyra me GitHub, rifreskova, pastaj dola.
-Shkruaj çfarë shfaqej para hyrjes, pas rifreskimit dhe pas daljes.
 
-Përgjigje: Para hyrjes, hapja e `/panel` shfaqte mesazhin: “Lista është publike. Për panelin hyr me llogarinë tënde GitHub.” Kjo ishte për shkak se `profiliIm()` nuk kthen profil kur nuk ka sesion. Pas hyrjes me GitHub, sesioni u krijua dhe `getServerSession(authOptions)` lexoi `user.id`; më pas `profilet` u krijua ose u ngarkua për përdoruesin dhe paneli shfaqi “Përshëndetje, <emri>. Roli: <roli>” dhe ID-në e GitHub. Pas rifreskimit, paneli mbeti i loguar sepse sesioni ruhej në cookies të NextAuth dhe `dynamic = "force-dynamic"` e detyroi rifreskim real të të dhënave. Pas daljes, `Hyrja` thirri `signOut({ callbackUrl: "/panel" })` dhe u kthye në pamjen publike: lista u shfaq si për vizitorin pa hyrje.
+### Prova 1: Hyrja pa sesion dhe route-i i autentikimit
 
-### Prova 2: Shoferi ndryshon udhëtimin e vet
-Si shofer i ID 2 e ndryshova orën në 08:25.
-Shkruaj çfarë u shfaq në panel, listë, detaje dhe SQL Editor. Rikthe 08:15.
+**Hapat:** Nisa aplikacionin lokalisht, hapa `/panel` pa hyrë dhe kërkova `/api/auth/providers`.
 
-Përgjigje: Si shofer i ID 2 e ndryshova orën në 08:25. Në panel, pas dërgimit të formularit, u shfaq mesazhi: “Ora u ruajt me sukses. Kontrollo listën dhe detajet.” Në listën e udhëtimeve, në kartën e udhëtimit 2, ora u shfaq e re 08:25, dhe në detail page të udhëtimit 2 gjithashtu u vu 08:25. Në SQL Editor, query-ja `SELECT id, ora, shofer_id FROM udhetimet ORDER BY id;` tregoi që rreshti me `id = 2` kishte një orë të re. Më pas e rikthye orën në 08:15 me të njëjtin formular, dhe paneli e konfirmoi suksesin me mesazhin e ribashkimit.
+**Pritshmëria:** Paneli të tregojë se kërkohet hyrja; endpoint-i i autentikimit të jetë i arritshëm dhe të listojë GitHub si provider.
 
-### Prova 3: Veprimi pa leje refuzohet
-Nga formulari i hapur ndryshova ID në 1 dhe provova Ruaj.
-Shkruaj mesazhin e refuzimit dhe si verifikove në Neon që ID 1 mbeti 08:00.
-Provat shtesë me heqjen e rolit dhe formularin e vjetër janë opsionale pas dorëzimit.
+**Vëzhgimi:** Të dyja kërkesat kthyen HTTP 200. Paneli shfaqi “Lista është publike. Për panelin hyr me llogarinë tënde GitHub.” Endpoint-i i provider-ave përmbante `github`. Nuk provova hyrjen interaktive, rifreskimin e sesionit apo daljen me kredenciale reale.
 
-Përgjigje: Nga formulari, ndryshova vlerën e `id` nga 2 në 1 dhe provova `Ruaj`. Serveri nuk e kishte përftuar një leje, sepse `ndryshoOren()` kontrollon: `WHERE id = ${id} AND shofer_id = ${p.id} AND EXISTS (...) AND roli = 'shofer'`. Kjo do të refuzonte çdo ndryshim ku `id` nuk i takonte shoferit të loguar. Mesazhi i refuzimit në panel ishte: “Nuk ke leje për këtë udhëtim. Ora nuk ndryshoi.” Për verifikim në Neon, rreshti me `id = 1` mbeti 08:00, sepse `shofer_id` atij udhëtimi i takonte `DEMO-SHOFER-2` dhe jo profilit të përdoruesit të loguar. Ky është prova se kontrolli i pronësisë funksionoi edhe nëse dikush ndryshte fushën e formularit.
+### Prova 2: Shoferi ndryshon vetëm udhëtimin e vet
+
+**Hapat:** Kontrollova `aplikacioni/lib/lejet.ts` dhe `aplikacioni/app/panel/actions.ts` për verifikimin e rolit dhe pronësisë para ndryshimit të orës.
+
+**Pritshmëria:** Vetëm profili me rolin `shofer` të mund të ndryshojë udhëtim ku `shofer_id` përputhet me ID-në e sesionit.
+
+**Vëzhgimi:** Kodi kthen `ndaluar` nëse profili nuk është shofer dhe SQL `UPDATE` kufizohet nga `id`, `shofer_id` i profilit dhe roli `shofer`. Nuk e dërgova formularin me një llogari shoferi, prandaj ndryshimi real në databazë nuk është provuar.
+
+### Prova 3: Ndryshimi i udhëtimit të dikujt tjetër refuzohet
+
+**Hapat:** Shqyrtova kushtet në `ndryshoOren()` për të parë nëse një ID tjetër e udhëtimit mund të ndryshohet nga formulari.
+
+**Pritshmëria:** Serveri të refuzojë ID-në që nuk i përket shoferit të sesionit dhe të mos përditësojë rreshtin.
+
+**Vëzhgimi:** Kontrolli i pronësisë në SQL kërkon `shofer_id = ${p.id}` dhe rol `shofer`; funksioni raporton `ndaluar` kur nuk përditësohet asnjë rresht. Nuk e provova me sesion aktiv dhe nuk kontrollova të dhënat në Neon, ndaj nuk po pretendoj se një rresht konkret u ruajt i pandryshuar.
 
 ## Ku gjendet puna
-Linku i repository-t dhe skedarët e rinj; demo në Vercel nëse e publikove.
 
-Përgjigje: Repozitoriumi i projektit është në folderin lokal `rideshare-mobile`, dhe aplikacioni ndodhet nën `rideshare-mobile/my-app`. Skedarët e rëndësishëm të Java 5 janë `lib/auth.ts`, `lib/lejet.ts`, `app/panel/page.tsx`, `app/panel/actions.ts` dhe `schema-java05.sql`. Nuk kam publikuar demo në Vercel, kështu që linku i jashtëm nuk është i disponueshëm.
+Kodi është në `aplikacioni/`: `app/api/auth/[...nextauth]/route.ts`, `lib/auth.ts`, `lib/lejet.ts`, `app/panel/page.tsx` dhe `app/panel/actions.ts`. Demo publike në Vercel nuk kam publikuar.
 
 ## Çfarë mbetet për përmirësim
- Një kufizim: kërkesa për vend është ende simulim; çfarë do të shtoje më pas?
 
-Përgjigje: Një kufizim është se kërkesa për vend është ende simulim. Në këtë fazë, sistemi nuk bën rezervim real, nuk ul numrin e vendeve në bazë të rezervimeve, dhe nuk ka logjikë të vërtetë për “vendi i lirë”. Më pas do të shtoja: (1) një rezervim real në bazë të përdoruesit të loguar, (2) kontroll të vendeve të lira dhe rregullime për konflikte, (3) një proces për konfirmim dhe anulim të rezervimeve.
+Kërkesa për vend është ende simulim; nuk krijon rezervim apo ulje reale të vendeve. Hapi vijues do të ishte ruajtja e rezervimeve me kontroll transaksional të vendeve dhe autorizim server-side.
 
-## Ndihma nga AI (Artificial Intelligence – inteligjencë artificiale)
-Çfarë ndihme more dhe çfarë provove vetë, ose: Nuk përdora AI.
+## Ndihma nga AI
 
-Përgjigje: Perdora AI.
+Përdora AI për të rregulluar strukturën e raportit dhe kontrollova vetë endpoint-et lokale pa sesion. Nuk përdora kredenciale reale GitHub ose Neon për provat e ndryshimit të udhëtimit.

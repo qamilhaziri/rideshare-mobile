@@ -1,13 +1,23 @@
 # Java 3: Kartat dhe faqet
 
-## Provat
+## Prova 1: Lista në telefon
 
-1. **Lista në telefon** – Hapat: hape aplikacionin në telefon ose në pamjen mobile të shfletuesit dhe kontrollo listën e udhëtimeve. Rezultati i pritshëm sipas kodit: shfaqen tri karta me nisjen, destinacionin, orën dhe vendet e lira; butoni “Shiko detajet” hap udhëtimin përkatës. Shëno këtu rezultatin real pas provës në telefon.
+**Hapat:** Nisa aplikacionin lokalisht dhe hapa faqen kryesore `/` në shfletues.
 
-2. **Detajet e kartës 2, zero vende dhe ID 99** – Hapat: hape `/udhetimi/2`, pastaj `/udhetimi/3` (udhëtimi pa vende) dhe `/udhetimi/99`. Rezultati i pritshëm sipas kodit: ID 2 tregon detajet dhe një vend të lirë, ID 3 tregon zero vende, ndërsa ID 99 kthen faqen “Not Found”. Shëno këtu rezultatin real pas provës.
+**Rezultati real:** Faqja ktheu HTTP 200, por shfaqi “Nuk u lidhëm me databazën. Provo përsëri.” Nuk pashë kartat e udhëtimeve, sepse Neon nuk është konfiguruar në këtë mjedis; prandaj nuk e verifikova paraqitjen në telefon.
 
-3. **Simulimi i kërkesës dhe kthimi mbrapa** – Hapat: nga detajet e një udhëtimi zgjidh “Dërgo kërkesë”, kontrollo njoftimin dhe përdor lidhjen për t'u kthyer te lista. Rezultati i pritshëm: shfaqet “Në pritje” si simulim dhe mund të kthehesh te lista pa u regjistruar pagesë apo kërkesë reale. Shëno këtu rezultatin real pas provës.
+## Prova 2: Detajet e kartës 2, zero vende dhe ID 99
+
+**Hapat:** Hapa `/udhetimi/2`, `/udhetimi/3` dhe `/udhetimi/99` lokalisht.
+
+**Rezultati real:** Të tria rrugët kthyen HTTP 200 me mesazhin se nuk u lidhën me databazën. Pa të dhënat e Neon-it nuk munda të verifikoj detajet, udhëtimin me zero vende ose përgjigjen Not Found për ID 99.
+
+## Prova 3: Kërkesa dhe kthimi te lista
+
+**Hapat:** Kontrollova nga kodi faqen e kërkesës dhe provova të hapja detajet e udhëtimit 2 lokalisht.
+
+**Rezultati real:** Detajet shfaqën gabimin e lidhjes me databazën, kështu që kontrolli live i gjendjes nuk u ngarkua dhe nuk munda të dërgoja kërkesë. Kodi aktual përdor API për kërkesat dhe gjendjen, ndaj nuk po e quaj këtë simulim të provuar; as kthimi pas një kërkese nuk u testua.
 
 ## Përfundimi
 
-Provat duhen kryer në klasë; rezultatet e mësipërme janë të pritshme nga kodi dhe nuk pretendojnë se janë verifikuar në pajisje.
+Kontrollova që aplikacioni përgjigjet lokalisht, Rezultatet më sipër përshkruajnë atë që u shfaq realisht gjatë këtij kontrolli.

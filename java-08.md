@@ -31,11 +31,11 @@ Përgjigje: Një pengesë e dukshme është se sistemi i listës publike është
 Përgjigje: Përdora AI për të shpjeguar strukturën e kodit, veçanërisht në lidhje me autentikimin, `session`, kontrollin e lejeve dhe mënyrën se si funksionon `fetch` në service worker. 
 
 ## Prova me një hyrje të re
-Përgjigje: Zgjodha provën e ndryshimit të vendtakimit pa konfirmim.
-- Hyrja që provova: në panel, si përdorues i loguar, ndryshova `id` e një udhëtimi që nuk i përkiste profilit tim dhe dërgova formularin.
-- Parashikimi im para klikimit: sistemi do ta refuzonte ndryshimin sepse `shofer_id` nuk përputhet me identitetin e përdoruesit.
-- Çfarë pashë realisht: u shfaq mesazhi “Nuk ke leje për këtë udhëtim”, dhe baza e të dhënave mbeti e njëjtë.
-- Skedari dhe funksioni që e shpjegojnë: `lib/lejet.ts` dhe funksioni `ndryshoOren()`, së bashku me `app/panel/actions.ts` që e thërret serverin.
-- Çfarë kuptova ose korrigova: kuptova se kontrolli i lejes është i saktë dhe jo vetëm vizual; ai ndodh në server, duke e bërë të pamundur të manipulohet `id` nga front-end. Kjo ka qenë prova e rëndësishme për të kuptuar se si sigurohet integriteti i të dhënave.
+
+- Hyrja që provova: hapa `http://127.0.0.1:3000/java-08-test` lokalisht, pa login dhe pa databazë.
+- Parashikimi para hapjes: faqja e testit duhet të përdorë udhëtim fiktiv, të mos kërkojë leje GPS në hapje dhe të shfaqë kontrollet me etiketat e testimit.
+- Çfarë pashë realisht: pas korrigjimit të folderit të NextAuth, serveri u nis dhe `GET /java-08-test` ktheu HTTP 200. Përgjigjja HTML përmbante udhëtarën Artën, udhëtimin fiktiv të Dritonit dhe të gjitha etiketat `data-testid` të kërkuara. Gjendja fillestare në HTML është `idle`. Nuk klikova butonat GPS/formular në browser, prandaj sjelljet e lejes, konfirmimit dhe gabimeve nuk i raportoj si të provuara. Në faqen kryesore, `GET /` gjithashtu ktheu HTTP 200 por shfaqi “Nuk u lidhëm me databazën. Provo përsëri.”
+- Skedarët që e shpjegojnë: `mobile-week08.json` zgjedh rrugën `/java-08-test`; `aplikacioni/app/java-08-test/page.tsx` jep të dhënat fiktive; `aplikacioni/components/Vendtakimi.tsx` përdoret si në faqen e testit ashtu edhe në detajet reale. Thirrja e `navigator.geolocation.getCurrentPosition()` ndodh vetëm në handler-in e klikimit. Folderi i NextAuth u korrigjua nga `[..nextauth]` në `[...nextauth]`, që pengonte nisjen e Next.js.
+- Çfarë kuptova ose korrigjova: faqja e testit mund të ngarkohet pa shërbime të jashtme, ndërsa faqja kryesore varet nga Neon. Shtova route-in dhe fixture-in që mungonin dhe e lidha të njëjtin komponent me rrjedhën reale të udhëtimit. Provat interaktive të tetë sjelljeve dhe lidhja me Neon mbeten për t'u kryer.
 
 Këtë pjesë e shpjegoj në klasë. Kontrolli automatik nuk verifikon vërtetësinë e provës.

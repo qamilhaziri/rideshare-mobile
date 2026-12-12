@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 type Njoftim = {
   id: string;
@@ -15,10 +16,12 @@ type Njoftim = {
 };
 
 export function Njoftimet() {
+  const pathname = usePathname();
   const [njoftimet, setNjoftimet] = useState<Njoftim[]>([]);
   const [palexuara, setPalexuara] = useState(0);
 
   useEffect(() => {
+    if (pathname === "/java-08-test") return;
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     const lexo = async () => {
@@ -42,7 +45,7 @@ export function Njoftimet() {
       clearTimeout(timer);
       window.removeEventListener("njoftimet-u-ndryshuan", rifresko);
     };
-  }, []);
+  }, [pathname]);
 
   if (!njoftimet.length) return null;
   return <aside className="mx-auto my-4 max-w-3xl rounded-xl border border-zinc-200 bg-white p-4" aria-label="Njoftimet e mia">
